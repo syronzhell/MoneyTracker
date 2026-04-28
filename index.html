@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Tracker</title>
+
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #0f172a;
+  color: white;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+
+h2 {
+  margin-bottom: 10px;
+}
+
+.toggle {
+  display: flex;
+  background: #334155;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.toggle button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+}
+
+.toggle .active {
+  background: #22c55e;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  margin-top: 10px;
+  background: #334155;
+  color: white;
+}
+
+.categories {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.cat-btn {
+  padding: 8px 12px;
+  background: #334155;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cat-btn.active {
+  background: #38bdf8;
+}
+
+button.submit {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #22c55e;
+  color: black;
+  font-weight: bold;
+}
+
+.success {
+  text-align: center;
+  margin-top: 10px;
+  color: #4ade80;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <h2>💸 Finance Tracker</h2>
+
+  <div class="card">
+
+    <!-- Toggle -->
+    <div class="toggle">
+      <button id="incomeBtn" class="active" onclick="setType('Income')">Income</button>
+      <button id="expenseBtn" onclick="setType('Expense')">Expense</button>
+    </div>
+
+    <!-- Nominal -->
+    <input type="number" id="nominal" placeholder="Nominal">
+
+    <!-- Categories -->
+    <div class="categories" id="categories">
+      <div class="cat-btn" onclick="selectCategory('Makan')">🍜 Makan</div>
+      <div class="cat-btn" onclick="selectCategory('Transport')">🚗 Transport</div>
+      <div class="cat-btn" onclick="selectCategory('Belanja')">🛍️ Belanja</div>
+      <div class="cat-btn" onclick="selectCategory('Gaji')">💼 Gaji</div>
+      <div class="cat-btn" onclick="selectCategory('Freelance')">💻 Freelance</div>
+    </div>
+
+    <input type="text" id="customKategori" placeholder="Atau ketik kategori">
+
+    <!-- Note -->
+    <input type="text" id="catatan" placeholder="Catatan">
+
+    <button class="submit" onclick="submitData()">Simpan</button>
+
+    <div class="success" id="status"></div>
+
+  </div>
+
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbzXDztGMLmNS1eD9vwOzlOKZZMvQ-6zOi_gi5RvkGaETnI_Biw_wSi0N7GAtsspE5WU/exec";
+
+let tipe = "Income";
+let kategori = "";
+
+function setType(type) {
+  tipe = type;
+  document.getElementById("incomeBtn").classList.remove("active");
+  document.getElementById("expenseBtn").classList.remove("active");
+
+  if (type === "Income") {
+    document.getElementById("incomeBtn").classList.add("active");
+  } else {
+    document.getElementById("expenseBtn").classList.add("active");
+  }
+}
+
+function selectCategory(cat) {
+  kategori = cat;
+  document.querySelectorAll(".cat-btn").forEach(el => el.classList.remove("active"));
+  event.target.classList.add("active");
+}
+
+function submitData() {
+  const nominal = document.getElementById("nominal").value;
+  const customKategori = document.getElementById("customKategori").value;
+  const catatan = document.getElementById("catatan").value;
+
+  const finalKategori = customKategori || kategori;
+
+  const data = {
+    tipe: tipe,
+    kategori: finalKategori,
+    nominal: nominal,
+    catatan: catatan
+  };
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(res => res.json())
+  .then(res => {
+    document.getElementById("status").innerText = "✅ Tersimpan!";
+    
+    document.getElementById("nominal").value = "";
+    document.getElementById("customKategori").value = "";
+    document.getElementById("catatan").value = "";
+
+    kategori = "";
+    document.querySelectorAll(".cat-btn").forEach(el => el.classList.remove("active"));
+  })
+  .catch(err => {
+    document.getElementById("status").innerText = "❌ Error bro";
+  });
+}
+</script>
+
+</body>
+</html>
